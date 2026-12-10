@@ -34,31 +34,31 @@ The system provides two modes:
 ## ⚙️ System Architecture
 
 ```text
-       User Interface
-             |
-      Select Application Mode
-             |
-       -----------------
-       |               |
- Communication     Simulated ML
-      Mode              Mode
-       |                 |
- Select Message     Generate Artificial
-       |             4-Channel Signal
-       |                 |
-       |            Feature Extraction
-       |                 |
-       |            40 Extracted Features
-       |                 |
-       |           Random Forest Model
-       |                 |
-       |          Predicted Command
-       |                 |
-       ------------------
-             |
-        Text-to-Speech
-             |
-       Spoken Audio Output
+          User Interface
+                |
+       Select Application Mode
+                |
+       ---------------------
+       |                   |
+ Communication         Simulated ML
+     Mode                  Mode
+       |                    |
+ Select Message       Generate Artificial
+       |               4-Channel Signal
+       |                    |
+       |              Feature Extraction
+       |                    |
+       |             40 Extracted Features
+       |                    |
+       |            Random Forest Model
+       |                    |
+       |            Predicted Command
+       |                    |
+       ---------------------
+                |
+          Text-to-Speech
+                |
+         Spoken Audio Output
 ```
 
 ## 🧠 Communication Commands
@@ -77,7 +77,7 @@ The application supports 25 predefined messages across five categories.
 
 The machine learning demonstration uses synthetic EEG-inspired signals.
 
-Signal configuration:
+**Signal configuration:**
 
 - Number of channels: 4
 - Sampling rate: 256 Hz
@@ -114,12 +114,14 @@ The extracted features are passed to the trained machine learning model for clas
 Two classification algorithms were explored:
 
 **1. Support Vector Machine (SVM)**
+
 - StandardScaler preprocessing
 - RBF kernel
 - C = 10
 - Gamma = scale
 
 **2. Random Forest Classifier**
+
 - 300 decision trees
 - Balanced class weights
 - Fixed random state for reproducibility
@@ -166,6 +168,24 @@ The application performs the following operations:
 7. Predict the communication command using Random Forest.
 8. Convert the predicted message into spoken English.
 
+## 📸 Application Screenshots
+
+### 1. Application Home Page
+
+![Application Home](assets/application_screenshots/application_home.png)
+
+### 2. Four-Channel Signal Visualization
+
+![Signal Visualization](assets/application_screenshots/signal_visualization.png)
+
+### 3. Extracted Signal Features
+
+![Feature Extraction](assets/application_screenshots/feature_extraction.png)
+
+### 4. Random Forest Prediction and Speech Output
+
+![Prediction and Speech Output](assets/application_screenshots/prediction_and_speech.png)
+
 ## 🛠️ Technology Stack
 
 | Technology | Purpose |
@@ -189,6 +209,14 @@ thought-to-speech-ml/
 │
 ├── app/
 │   └── streamlit_app.py
+│
+├── assets/
+│   └── application_screenshots/
+│       ├── .gitkeep
+│       ├── application_home.png
+│       ├── signal_visualization.png
+│       ├── feature_extraction.png
+│       └── prediction_and_speech.png
 │
 ├── models/
 │   ├── README.md
@@ -235,11 +263,13 @@ python -m venv venv
 Activate it:
 
 **Windows**
+
 ```bash
 venv\Scripts\activate
 ```
 
 **Linux / macOS**
+
 ```bash
 source venv/bin/activate
 ```
