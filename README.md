@@ -168,23 +168,21 @@ The application performs the following operations:
 7. Predict the communication command using Random Forest.
 8. Convert the predicted message into spoken English.
 
+
 ## 📸 Application Screenshots
 
 ### 1. Application Home Page
-
 ![Application Home](assets/application_screenshots/application_home.png)
 
 ### 2. Four-Channel Signal Visualization
-
 ![Signal Visualization](assets/application_screenshots/signal_visualization.png)
 
 ### 3. Extracted Signal Features
-
 ![Feature Extraction](assets/application_screenshots/feature_extraction.png)
 
 ### 4. Random Forest Prediction and Speech Output
-
 ![Prediction and Speech Output](assets/application_screenshots/prediction_and_speech.png)
+
 
 ## 🛠️ Technology Stack
 
