@@ -2,20 +2,28 @@
 # STEP 12: STREAMLIT APPLICATION
 # Thought-to-Speech: EEG-Inspired Assistive Communication
 #
-# This application has two modes:
-# 1. Communication Mode: Select a message and convert it into speech.
-# 2. Simulated ML Mode: Generate an artificial signal and classify it.
+# Application modes:
+# 1. Communication Mode
+# 2. Simulated ML Mode
 #
 # IMPORTANT:
-# The ML mode uses simulated EEG-like signals.
+# ML mode uses artificial EEG-like signals.
 # It does not read actual brain activity or decode real thoughts.
 
 
 import os
 import sys
-import streamlit as st
 
-# Add the project root directory to Python's import path
+import streamlit as st
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+
+
+# --------------------------------------------------
+# 1. PROJECT IMPORT CONFIGURATION
+# --------------------------------------------------
+
 PROJECT_ROOT = os.path.dirname(
     os.path.dirname(os.path.abspath(__file__))
 )
@@ -23,15 +31,16 @@ PROJECT_ROOT = os.path.dirname(
 if PROJECT_ROOT not in sys.path:
     sys.path.insert(0, PROJECT_ROOT)
 
+
 # Import project modules
 from src.signal_generation import generate_signal
+from src.feature_extraction import extract_features
 from src.model_prediction import predict_command
 from src.speech_output import generate_speech
 
 
-
 # --------------------------------------------------
-# 1. PAGE CONFIGURATION
+# 2. PAGE CONFIGURATION
 # --------------------------------------------------
 
 st.set_page_config(
@@ -42,7 +51,7 @@ st.set_page_config(
 
 
 # --------------------------------------------------
-# 2. APPLICATION TITLE
+# 3. APPLICATION TITLE
 # --------------------------------------------------
 
 st.title("🧠 Thought-to-Speech")
@@ -59,7 +68,7 @@ st.info(
 
 
 # --------------------------------------------------
-# 3. COMMUNICATION COMMANDS
+# 4. COMMUNICATION COMMANDS
 # --------------------------------------------------
 
 commands = {
@@ -105,7 +114,7 @@ commands = {
 }
 
 
-# Create a command-to-ID mapping
+# Create command-to-ID mapping
 command_options = {}
 
 command_id = 1
@@ -119,27 +128,29 @@ for category, messages in commands.items():
 
 
 # --------------------------------------------------
-# 4. INITIALIZE SESSION STATE
+# 5. INITIALIZE SESSION STATE
 # --------------------------------------------------
 
-if "selected_message" not in st.session_state:
-    st.session_state.selected_message = None
+session_defaults = {
+    "selected_message": None,
+    "communication_audio": None,
+    "predicted_message": None,
+    "predicted_id": None,
+    "ml_audio": None,
+    "simulated_signal": None,
+    "feature_table": None,
+    "expected_command": None,
+    "expected_command_id": None
+}
 
-if "communication_audio" not in st.session_state:
-    st.session_state.communication_audio = None
+for key, value in session_defaults.items():
 
-if "predicted_message" not in st.session_state:
-    st.session_state.predicted_message = None
-
-if "predicted_id" not in st.session_state:
-    st.session_state.predicted_id = None
-
-if "ml_audio" not in st.session_state:
-    st.session_state.ml_audio = None
+    if key not in st.session_state:
+        st.session_state[key] = value
 
 
 # --------------------------------------------------
-# 5. SELECT APPLICATION MODE
+# 6. SELECT APPLICATION MODE
 # --------------------------------------------------
 
 mode = st.radio(
@@ -155,7 +166,7 @@ st.divider()
 
 
 # --------------------------------------------------
-# 6. COMMUNICATION MODE
+# 7. COMMUNICATION MODE
 # --------------------------------------------------
 
 if mode == "Communication Mode":
@@ -211,6 +222,8 @@ if mode == "Communication Mode":
                             audio_file.read()
                         )
 
+                    os.remove(audio_path)
+
             except Exception as error:
 
                 st.error(
@@ -227,7 +240,7 @@ if mode == "Communication Mode":
 
 
 # --------------------------------------------------
-# 7. SIMULATED MACHINE LEARNING MODE
+# 8. SIMULATED MACHINE LEARNING MODE
 # --------------------------------------------------
 
 else:
@@ -250,30 +263,78 @@ else:
         try:
 
             with st.spinner(
-                "Generating and classifying simulated signal..."
+                "Generating signal and classifying features..."
             ):
 
-                # Get the selected command ID
+                # Get selected command ID
                 command_id = command_options[selected_command]
 
-                # Generate artificial signal
+                # Generate artificial four-channel signal
                 simulated_signal = generate_signal(
                     command_id,
                     sampling_rate=256,
                     duration=2
                 )
 
-                # Predict the command using Random Forest
+                # Extract 40 features
+                feature_values = extract_features(
+                    simulated_signal,
+                    sampling_rate=256
+                )
+
+                # Define feature names
+                feature_names = [
+                    "Mean",
+                    "Standard Deviation",
+                    "Variance",
+                    "RMS",
+                    "Minimum",
+                    "Maximum",
+                    "Peak-to-Peak",
+                    "Zero-Crossing Rate",
+                    "Dominant Frequency",
+                    "Spectral Centroid"
+                ]
+
+                # Arrange features into four channel rows
+                feature_rows = [
+                    feature_values[i * 10:(i + 1) * 10]
+                    for i in range(4)
+                ]
+
+                feature_table = pd.DataFrame(
+                    feature_rows,
+                    columns=feature_names
+                )
+
+                feature_table.insert(
+                    0,
+                    "Channel",
+                    [
+                        "Channel 1",
+                        "Channel 2",
+                        "Channel 3",
+                        "Channel 4"
+                    ]
+                )
+
+                # Predict using trained Random Forest
                 predicted_id, predicted_message = predict_command(
                     simulated_signal
                 )
 
-                # Save prediction in session state
+                # Save generated signal and results
+                st.session_state.simulated_signal = simulated_signal
+
+                st.session_state.feature_table = feature_table
+
+                st.session_state.expected_command = selected_command
+
+                st.session_state.expected_command_id = command_id
+
                 st.session_state.predicted_id = predicted_id
 
-                st.session_state.predicted_message = (
-                    predicted_message
-                )
+                st.session_state.predicted_message = predicted_message
 
                 st.session_state.ml_audio = None
 
@@ -283,39 +344,154 @@ else:
                 f"Prediction failed: {error}"
             )
 
-    # Display prediction outside the button condition
-    # so it remains visible after Streamlit reruns.
 
-    if st.session_state.predicted_message:
+    # --------------------------------------------------
+    # 9. DISPLAY GENERATED SIGNAL
+    # --------------------------------------------------
+
+    if st.session_state.simulated_signal is not None:
+
+        st.divider()
+
+        st.subheader("📈 Generated EEG-Inspired Signal")
+
+        st.write(
+            "The following graphs display the actual four-channel "
+            "signal generated by the simulation."
+        )
+
+        st.caption(
+            "Duration: 2 seconds | Sampling rate: 256 Hz | "
+            "512 time points per channel"
+        )
+
+        signal = st.session_state.simulated_signal
+
+        time = np.arange(
+            signal.shape[1]
+        ) / 256
+
+        # Create four stacked waveform plots
+        fig, axes = plt.subplots(
+            4,
+            1,
+            figsize=(12, 8),
+            sharex=True
+        )
+
+        for channel_index, ax in enumerate(axes):
+
+            ax.plot(
+                time,
+                signal[channel_index],
+                linewidth=0.8
+            )
+
+            ax.set_title(
+                f"Channel {channel_index + 1}"
+            )
+
+            ax.set_ylabel("Amplitude")
+
+            ax.grid(True, alpha=0.3)
+
+        axes[-1].set_xlabel("Time (seconds)")
+
+        fig.tight_layout()
+
+        st.pyplot(
+            fig,
+            use_container_width=True
+        )
+
+        plt.close(fig)
+
+
+        # --------------------------------------------------
+        # 10. DISPLAY EXTRACTED FEATURES
+        # --------------------------------------------------
+
+        st.divider()
+
+        st.subheader("🔍 Extracted Signal Features")
+
+        st.write(
+            "Ten features are extracted from each of the four "
+            "channels, producing 40 features for classification."
+        )
+
+        st.dataframe(
+            st.session_state.feature_table,
+            use_container_width=True,
+            hide_index=True
+        )
+
+
+        # --------------------------------------------------
+        # 11. DISPLAY MACHINE LEARNING PREDICTION
+        # --------------------------------------------------
+
+        st.divider()
+
+        st.subheader("🤖 Random Forest Prediction")
 
         st.success("Prediction completed!")
 
-        st.metric(
-            "Predicted Command ID",
-            st.session_state.predicted_id
+        col1, col2 = st.columns(2)
+
+        with col1:
+
+            st.metric(
+                "Expected Command ID",
+                st.session_state.expected_command_id
+            )
+
+        with col2:
+
+            st.metric(
+                "Predicted Command ID",
+                st.session_state.predicted_id
+            )
+
+        st.write(
+            f"**Selected simulation command:** "
+            f"{st.session_state.expected_command}"
         )
 
         st.info(
-            f"Predicted Message: "
+            f"**Predicted communication message:** "
             f"{st.session_state.predicted_message}"
         )
 
         if (
             st.session_state.predicted_message
-            == selected_command
+            == st.session_state.expected_command
         ):
 
             st.success(
-                "Prediction matches the simulated command."
+                "The prediction matches the simulated command."
             )
 
         else:
 
             st.warning(
-                "Prediction differs from the simulated command."
+                "The prediction differs from the simulated command."
             )
 
-        # Speech button is outside the prediction button
+
+        # --------------------------------------------------
+        # 12. SPEECH OUTPUT
+        # --------------------------------------------------
+
+        st.divider()
+
+        st.subheader("🔊 Speech Output")
+
+        st.write(
+            "Convert the predicted communication message "
+            "into slower English speech."
+        )
+
         if st.button("🔊 Speak Predicted Message"):
 
             try:
@@ -332,13 +508,14 @@ else:
                             audio_file.read()
                         )
 
+                    os.remove(audio_path)
+
             except Exception as error:
 
                 st.error(
                     f"Unable to generate speech: {error}"
                 )
 
-        # Display generated audio
         if st.session_state.ml_audio:
 
             st.audio(
@@ -348,7 +525,7 @@ else:
 
 
 # --------------------------------------------------
-# 8. APPLICATION FOOTER
+# 13. APPLICATION FOOTER
 # --------------------------------------------------
 
 st.divider()
@@ -356,5 +533,5 @@ st.divider()
 st.caption(
     "Thought-to-Speech | Machine Learning | "
     "Simulated EEG-like Signal Classification | "
-    "Text-to-Speech"
+    "Feature Extraction | Text-to-Speech"
 )
