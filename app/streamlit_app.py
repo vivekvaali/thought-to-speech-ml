@@ -407,9 +407,12 @@ else:
         plt.close(fig)
 
 
-        # --------------------------------------------------
-        # 10. DISPLAY EXTRACTED FEATURES
-        # --------------------------------------------------
+        
+    # --------------------------------------------------
+    # 10. DISPLAY EXTRACTED FEATURES
+    # --------------------------------------------------
+
+    if st.session_state.simulated_signal is not None:
 
         st.divider()
 
@@ -426,6 +429,14 @@ else:
             hide_index=True
         )
 
+        feature_csv = st.session_state.feature_table.to_csv(index=False)
+
+        st.download_button(
+            label="Download Extracted Features (CSV)",
+            data=feature_csv,
+            file_name="extracted_signal_features.csv",
+            mime="text/csv"
+        )
 
         # --------------------------------------------------
         # 11. DISPLAY MACHINE LEARNING PREDICTION
@@ -440,14 +451,12 @@ else:
         col1, col2 = st.columns(2)
 
         with col1:
-
             st.metric(
                 "Expected Command ID",
                 st.session_state.expected_command_id
             )
 
         with col2:
-
             st.metric(
                 "Predicted Command ID",
                 st.session_state.predicted_id
@@ -467,17 +476,13 @@ else:
             st.session_state.predicted_message
             == st.session_state.expected_command
         ):
-
             st.success(
                 "The prediction matches the simulated command."
             )
-
         else:
-
             st.warning(
                 "The prediction differs from the simulated command."
             )
-
 
         # --------------------------------------------------
         # 12. SPEECH OUTPUT
@@ -495,7 +500,6 @@ else:
         if st.button("🔊 Speak Predicted Message"):
 
             try:
-
                 with st.spinner("Generating speech..."):
 
                     audio_path = generate_speech(
@@ -503,21 +507,16 @@ else:
                     )
 
                     with open(audio_path, "rb") as audio_file:
-
-                        st.session_state.ml_audio = (
-                            audio_file.read()
-                        )
+                        st.session_state.ml_audio = audio_file.read()
 
                     os.remove(audio_path)
 
             except Exception as error:
-
                 st.error(
                     f"Unable to generate speech: {error}"
                 )
 
         if st.session_state.ml_audio:
-
             st.audio(
                 st.session_state.ml_audio,
                 format="audio/mp3"
