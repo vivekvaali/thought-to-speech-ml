@@ -1,211 +1,218 @@
-# Thought-to-Speech: An EEG-Inspired Assistive Communication System Using Machine Learning
+# 🧠 Thought-to-Speech: An EEG-Inspired Assistive Communication System Using Machine Learning
 
-**An interactive assistive communication prototype that uses simulated EEG-like signals, machine learning classification, and text-to-speech technology to demonstrate an alternative communication method.**
+An AI/ML-based educational prototype that demonstrates how simulated EEG-like signals can be classified into predefined communication commands and converted into spoken English.
 
----
+**Live Application:** [Try the Streamlit App](https://thought-to-speech-ml-4frxgdaxvn9twffycsryuq.streamlit.app/)
 
-## 1. Project Overview
-
-Communication can be challenging for individuals who experience speech impairments. Assistive communication technologies can provide alternative ways to express basic needs, requests, and messages.
-
-**Thought-to-Speech** is a machine learning-based prototype designed to demonstrate an EEG-inspired communication workflow.
-
-The system generates simulated EEG-like signal patterns associated with 25 predefined communication commands. A machine learning model learns to classify these patterns into their corresponding command categories. The predicted command is then converted into readable text and spoken audio using Text-to-Speech technology.
-
-The project combines signal processing, machine learning, and speech synthesis in an interactive application.
-
-**Note:** This is an experimental software prototype using artificially generated signals. It does not read actual brain activity or decode unrestricted human thoughts.
+**GitHub Repository:** [thought-to-speech-ml](https://github.com/vivekvaali/thought-to-speech-ml)
 
 ---
 
-## 2. Problem Statement
+## 📌 Project Overview
 
-Individuals with speech impairments may experience difficulties communicating their everyday needs and requests.
+Communication can be challenging for individuals who have difficulty expressing their needs verbally.
 
-Traditional communication methods can sometimes require additional effort or assistance.
+This project demonstrates an assistive communication concept using machine learning and text-to-speech technology.
 
-This project explores a machine learning-based assistive communication concept in which predefined signal patterns are classified into meaningful communication commands and converted into speech.
+The system provides two modes:
 
-The objective is to demonstrate the software workflow and explore the potential of signal classification for assistive communication.
+1. **Communication Mode:** Users can select from 25 predefined communication messages and convert them into spoken English.
+2. **Simulated ML Mode:** The application generates artificial four-channel EEG-inspired signals, extracts signal features, uses a trained Random Forest classifier to predict a communication command, and generates speech from the predicted message.
 
----
+**Important:** This is an educational prototype. The machine learning component uses artificially generated signals, not real EEG recordings. It does not read actual brain activity or decode unrestricted human thoughts.
 
-## 3. Project Objectives
+## 🎯 Project Objectives
 
-- Develop a collection of 25 predefined communication commands.
-- Generate simulated EEG-like signals for each command.
-- Apply signal preprocessing and feature extraction techniques.
-- Develop machine learning models for signal classification.
-- Evaluate and compare model performance.
-- Convert predicted classes into meaningful text.
-- Integrate Text-to-Speech functionality.
-- Develop an interactive application using Streamlit.
+- Develop an assistive communication demonstration.
+- Generate simulated multi-channel EEG-inspired signals.
+- Perform signal feature extraction.
+- Train and evaluate machine learning classification models.
+- Predict predefined communication commands.
+- Convert predicted messages into spoken English.
+- Build an interactive application using Streamlit.
 
----
+## ⚙️ System Architecture
 
-## 4. System Architecture
+```text
+       User Interface
+             |
+      Select Application Mode
+             |
+       -----------------
+       |               |
+ Communication     Simulated ML
+      Mode              Mode
+       |                 |
+ Select Message     Generate Artificial
+       |             4-Channel Signal
+       |                 |
+       |            Feature Extraction
+       |                 |
+       |            40 Extracted Features
+       |                 |
+       |           Random Forest Model
+       |                 |
+       |          Predicted Command
+       |                 |
+       ------------------
+             |
+        Text-to-Speech
+             |
+       Spoken Audio Output
+```
 
-The proposed system follows this workflow:
+## 🧠 Communication Commands
 
-1. Communication command selection.
-2. Simulated EEG-like signal generation.
-3. Signal preprocessing.
-4. Feature extraction.
-5. Machine learning classification.
-6. Predicted command identification.
-7. Text generation.
-8. Speech synthesis.
+The application supports 25 predefined messages across five categories.
 
-**Workflow:**
+| Category | Example messages |
+|---|---|
+| Basic Needs | I need water, I am hungry, I need food |
+| Medical Assistance | I need help, I need a doctor, I am feeling pain |
+| Daily Communication | Good morning, Yes, No, Please wait |
+| Emotions and Feelings | I am happy, I am sad, I am scared |
+| Family and Social Communication | Call my mother, Call my father, I need company |
 
-User selects a predefined command → Simulated signal generation → Signal processing → Feature extraction → ML classification → Text output → Speech output.
+## 🔬 Signal Generation
 
----
+The machine learning demonstration uses synthetic EEG-inspired signals.
 
-## 5. Communication Commands
+Signal configuration:
 
-The application will support 25 predefined communication commands organized into five categories.
+- Number of channels: 4
+- Sampling rate: 256 Hz
+- Signal duration: 2 seconds
+- Time points per channel: 512
+- Communication classes: 25
+- Training samples: 2,500
 
-| Category | Number of Commands |
+The generated signals combine multiple sinusoidal frequency components, random noise, frequency variation, and low-frequency drift.
+
+These signals are artificially generated for demonstrating the machine learning pipeline.
+
+## 📊 Feature Extraction
+
+Ten features are extracted independently from each of the four channels, producing a total of 40 features.
+
+| Feature | Description |
+|---|---|
+| Mean | Average signal value |
+| Standard Deviation | Measures signal variation |
+| Variance | Measures signal dispersion |
+| RMS | Root Mean Square amplitude |
+| Minimum | Lowest signal value |
+| Maximum | Highest signal value |
+| Peak-to-Peak | Difference between maximum and minimum |
+| Zero-Crossing Rate | Frequency of signal sign changes |
+| Dominant Frequency | Frequency with the strongest spectral magnitude |
+| Spectral Centroid | Weighted average frequency |
+
+The extracted features are passed to the trained machine learning model for classification.
+
+## 🤖 Machine Learning Models
+
+Two classification algorithms were explored:
+
+**1. Support Vector Machine (SVM)**
+- StandardScaler preprocessing
+- RBF kernel
+- C = 10
+- Gamma = scale
+
+**2. Random Forest Classifier**
+- 300 decision trees
+- Balanced class weights
+- Fixed random state for reproducibility
+
+The Random Forest model was selected for the final application based on its evaluation results.
+
+## 📈 Model Evaluation
+
+The following results were obtained during model testing in Google Colab.
+
+| Evaluation | Accuracy |
 |---|---:|
-| Basic Needs | 5 |
-| Medical Assistance | 5 |
-| Daily Communication | 5 |
-| Emotions and Feelings | 5 |
-| Family and Social Communication | 5 |
-| **Total** | **25** |
+| Original held-out test set | 100.0% |
+| Fresh simulated-sample test (500 samples) | 95.2% |
 
-The final command list and associated labels will be documented after implementation.
+### Evaluation Details
 
----
+- Original dataset: 2,500 synthetic samples.
+- Training set: 2,000 samples.
+- Original test set: 500 samples.
+- Fresh simulated-sample test: 500 newly generated samples.
+- Fresh test correct predictions: 476 out of 500.
 
-## 6. Dataset and Signal Generation
+**Important limitation:** Both evaluations use artificially generated signals based on the same signal-generation approach. These accuracy figures do not demonstrate performance on real EEG recordings or actual human brain activity.
 
-This prototype uses artificially generated EEG-like signals instead of a real EEG recording dataset.
+## 🖥️ Streamlit Application
 
-Signal samples will be generated programmatically using Python libraries.
+The application provides an interactive interface with two operating modes.
 
-Each generated sample will be associated with a predefined communication command and its corresponding class label.
+### 1. Communication Mode
 
-The generated data will be used to develop and evaluate the machine learning classification pipeline.
+Users can select a message from the communication board and generate spoken audio.
 
-The signal generation process will be documented, including the parameters, characteristics, and assumptions used.
+### 2. Simulated ML Mode
 
----
+The application performs the following operations:
 
-## 7. Signal Processing and Feature Extraction
+1. Select a predefined communication command.
+2. Generate a four-channel artificial signal.
+3. Visualize the generated signal waveforms.
+4. Extract 40 signal features.
+5. Display the extracted feature table.
+6. Download the extracted features as a CSV file.
+7. Predict the communication command using Random Forest.
+8. Convert the predicted message into spoken English.
 
-Signal processing will be used to prepare generated signals for machine learning.
-
-Planned operations include:
-
-- Signal visualization.
-- Signal preprocessing and filtering, where appropriate.
-- Statistical feature extraction.
-- Feature preparation for model training.
-
-The extracted features will be used as input to the classification algorithms.
-
----
-
-## 8. Machine Learning Models
-
-The project will explore suitable supervised machine learning algorithms for classifying the simulated signal patterns.
-
-Potential models include:
-
-- Support Vector Machine (SVM).
-- Random Forest.
-- K-Nearest Neighbors (KNN).
-
-The models will be evaluated using appropriate classification metrics.
-
-The final README will report only the models actually implemented and the results obtained during testing.
-
----
-
-## 9. Text-to-Speech Integration
-
-After classification, the predicted class will be mapped to its corresponding communication message.
-
-The generated text will then be converted into spoken audio using a Text-to-Speech component.
-
-This allows the application to demonstrate how a classified communication command can be presented through speech.
-
----
-
-## 10. Application Interface
-
-The planned application will be developed using Streamlit.
-
-Expected features include:
-
-- Accessible communication command selection.
-- Simulated signal generation.
-- EEG-like waveform visualization.
-- Machine learning prediction.
-- Predicted text display.
-- Text-to-Speech output.
-
-Application screenshots will be added after the interface is implemented.
-
----
-
-## 11. Technology Stack
+## 🛠️ Technology Stack
 
 | Technology | Purpose |
 |---|---|
-| Python | Main programming language |
+| Python | Core programming language |
 | NumPy | Numerical operations and signal generation |
-| SciPy | Signal processing |
-| Pandas | Data handling |
+| Pandas | Feature data handling |
 | Matplotlib | Signal visualization |
-| Scikit-learn | Machine learning |
-| Streamlit | Interactive application |
-| Text-to-Speech library | Speech generation |
-| Google Colab | Development and experimentation |
-| Git and GitHub | Version control and project hosting |
+| Scikit-learn | Machine learning and model evaluation |
+| Joblib | Model serialization |
+| gTTS | Text-to-speech conversion |
+| Streamlit | Interactive web application |
+| Google Colab | Model development and experimentation |
+| GitHub | Version control and project hosting |
+| Streamlit Community Cloud | Application deployment |
 
----
-
-## 12. Project Structure
-
-The planned repository structure is:
+## 📁 Project Structure
 
 ```text
 thought-to-speech-ml/
-│
-├── README.md
-├── requirements.txt
-│
-├── notebooks/
-│   └── signal_generation_and_model_training.ipynb
-│
-├── src/
-│   ├── signal_generation.py
-│   ├── preprocessing.py
-│   ├── feature_extraction.py
-│   ├── model_training.py
-│   └── speech_output.py
 │
 ├── app/
 │   └── streamlit_app.py
 │
 ├── models/
-│   └── trained_model.pkl
+│   ├── README.md
+│   ├── communication_commands.pkl
+│   └── random_forest_model.pkl.gz
 │
-├── results/
-│   └── evaluation_results/
+├── src/
+│   ├── __init__.py
+│   ├── feature_extraction.py
+│   ├── model_prediction.py
+│   ├── signal_generation.py
+│   └── speech_output.py
 │
-└── assets/
-    └── application_screenshots/
+├── README.md
+└── requirements.txt
 ```
 
-The structure may be updated as the implementation progresses.
+## 🚀 Installation and Execution
 
----
+### Prerequisites
 
-## 13. Installation and Execution
+- Python 3.10 or later
+- Git
+- Internet connection for gTTS speech generation
 
 ### Step 1: Clone the repository
 
@@ -219,81 +226,68 @@ git clone https://github.com/vivekvaali/thought-to-speech-ml.git
 cd thought-to-speech-ml
 ```
 
-### Step 3: Install dependencies
+### Step 3: Create a virtual environment
+
+```bash
+python -m venv venv
+```
+
+Activate it:
+
+**Windows**
+```bash
+venv\Scripts\activate
+```
+
+**Linux / macOS**
+```bash
+source venv/bin/activate
+```
+
+### Step 4: Install dependencies
 
 ```bash
 pip install -r requirements.txt
 ```
 
-### Step 4: Run the Streamlit application
+### Step 5: Run the application
 
 ```bash
 streamlit run app/streamlit_app.py
 ```
 
----
+The application will open in your browser.
 
-## 14. Model Evaluation
-
-The machine learning models will be evaluated using suitable classification metrics, including:
-
-- Accuracy
-- Precision
-- Recall
-- F1-score
-- Confusion Matrix
-
-Evaluation results will be added after model development and testing.
-
-Since the signals are artificially generated, the results will represent performance on the simulated dataset only. They will not demonstrate real-world EEG recognition accuracy.
-
----
-
-## 15. Limitations
-
-- The current prototype uses simulated EEG-like signals rather than actual EEG recordings.
-- The model classifies predefined artificial signal patterns.
-- It does not interpret unrestricted thoughts or natural human language.
-- The communication commands are predefined.
-- Performance on simulated data cannot establish performance on real brain signals.
-- The prototype is not a clinically validated assistive medical device.
-
----
-
-## 16. Future Enhancements
-
-Potential future improvements include:
+## 🔮 Future Enhancements
 
 - Integration with real EEG acquisition hardware.
-- Training with appropriately labelled real EEG recordings.
-- Subject-independent model evaluation.
-- Improved signal processing and classification techniques.
-- Personalized communication commands.
-- Improved accessibility and interface design.
-- Real-time signal acquisition and prediction.
+- Collection of properly labelled real EEG datasets.
+- Evaluation using subject-independent validation.
+- Exploration of additional signal-processing and classification methods.
+- Improved speech customization and multilingual support.
+- More communication commands and personalization options.
+- Testing with appropriate assistive-technology users and specialists.
 
-These enhancements would require additional data collection, validation, and testing.
+These enhancements would require additional data collection, validation, and safety testing.
 
----
+## ⚠️ Limitations
 
-## 17. Author
+- The current ML pipeline uses synthetic signals rather than real EEG recordings.
+- Each signal is generated using a predefined command ID.
+- The classifier identifies patterns created by the simulation; it does not independently identify a person's intended message.
+- The reported accuracy values apply only to the synthetic experiments.
+- The application is an educational demonstration, not a clinically validated assistive device.
 
-**Vivek N. K.**
+## 👨‍💻 Author
 
-BE – Information Science and Engineering  
-Nitte Meenakshi Institute of Technology, Bengaluru
+**Vivek N K**
 
-- **GitHub:** [github.com/vivekvaali](https://github.com/vivekvaali)
-- **LinkedIn:** [linkedin.com/in/vivek-n-k-529101335](https://www.linkedin.com/in/vivek-n-k-529101335)
+B.E. – Information Science and Engineering
 
----
+GitHub: [vivekvaali](https://github.com/vivekvaali)
 
-## 18. Project Status
-
-**Current Status:** Development Planning
-
-The project is being developed in stages, beginning with simulated EEG-like signal generation, followed by machine learning classification, speech synthesis, and interactive application development.
+LinkedIn: [Vivek N K](https://www.linkedin.com/in/vivek-n-k-529101335/)
 
 ---
 
-*This project is developed for educational and experimental purposes to explore the combination of signal processing, machine learning, and assistive communication technologies.*
+⭐ If you find this project interesting, feel free to explore the repository and try the live application.
