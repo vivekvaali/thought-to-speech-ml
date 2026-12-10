@@ -10,11 +10,24 @@
 # The ML mode uses simulated EEG-like signals.
 # It does not read actual brain activity or decode real thoughts.
 
+
+import os
+import sys
 import streamlit as st
 
+# Add the project root directory to Python's import path
+PROJECT_ROOT = os.path.dirname(
+    os.path.dirname(os.path.abspath(__file__))
+)
+
+if PROJECT_ROOT not in sys.path:
+    sys.path.insert(0, PROJECT_ROOT)
+
+# Import project modules
 from src.signal_generation import generate_signal
 from src.model_prediction import predict_command
 from src.speech_output import generate_speech
+
 
 
 # --------------------------------------------------
