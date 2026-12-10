@@ -1,26 +1,26 @@
 
 # Speech Output Module
-# Converts communication text into spoken audio using gTTS.
+# Converts communication messages into slower, clear English speech.
 
 from gtts import gTTS
-import os
 import tempfile
+import os
 
 
 def generate_speech(message, language="en"):
 
-    # Check whether the message is empty
+    # Check that the message is not empty
     if not message or not message.strip():
         raise ValueError("Speech message cannot be empty.")
 
-    # Convert text into speech
+    # Generate slower English speech for clearer pronunciation
     speech = gTTS(
-        text=message,
+        text=message.strip(),
         lang=language,
-        slow=False
+        slow=True
     )
 
-    # Create a temporary MP3 file
+    # Save generated speech to a temporary MP3 file
     with tempfile.NamedTemporaryFile(
         suffix=".mp3",
         delete=False
@@ -28,7 +28,6 @@ def generate_speech(message, language="en"):
 
         audio_path = audio_file.name
 
-    # Save generated speech
     speech.save(audio_path)
 
     return audio_path
